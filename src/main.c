@@ -104,16 +104,21 @@ int main(int argc, char **argv)
 		if (IsKeyReleased(KEY_R))
 			reference_center = !reference_center;
 
-		if (camera_type == CAMERA_THIRD_PERSON)
-			camera.target =  w_space.bodies[target_body].position;
+		if (camera_type == CAMERA_THIRD_PERSON) {
+			Vector3 object = w_space.bodies[target_body].position;
+			Vector3 ds = Vector3Subtract(object, camera.target);
+
+			camera.target = object;
+
+			// update position too
+			camera.position = Vector3Add(camera.position, ds);
+		}
 
 		if (reference_center)
 			reference_frame = (Vector3) {0};
 		else
 			reference_frame = w_space.bodies[target_body].position;
 
-		// UpdateCameraEx(&camera, camera_type, 50.0f, 0.003f);
-		// UpdateCamera(&camera, camera_type);
 		cam_update(&camera, 0.003f*RAD2DEG, target_distance);
 
 		sb.h = GetScreenHeight();
