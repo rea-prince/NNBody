@@ -5,11 +5,14 @@
 #include <raylib/raygui.h>
 #include <raylib/style_genesis.h>
 
-#include "world.h"
-#include "sim.h"
-#include "view.h"
-#include "ui.h"
-#include "cam.h"
+#include "sim/world.h"
+#include "sim/sim.h"
+
+#include "view/draw.h"
+#include "view/ui.h"
+#include "view/cam.h"
+
+#include "config.h"
 
 
 int main(int argc, char **argv)
@@ -23,27 +26,8 @@ int main(int argc, char **argv)
 
 	// --- camera setup
 
-	Camera3D camera = {
-		.position = (Vector3) {80.0f, 150.0f, 80.0f},
-		.target = (Vector3) {0.0f, 0.0f, 0.0f},
-		.up = (Vector3) {0.0f, 1.0f, 0.0f},
-		.fovy = 45.0f,
-		.projection = CAMERA_PERSPECTIVE
-	};
-	Vector3 camera_movement = {0};
-
-	int camera_type = CAMERA_THIRD_PERSON;
-	bool mouse_on = false;
-
-	// modifiable stuff
-	int target_body = 0;
-	bool reference_center = true;
-	Vector3 reference_frame = {0};
-
-	// confgurable
-	float zoom_speed = 50.0f;
-	float target_distance = 1000.f;
-	float mouse_wheel_move = 0.0f;
+	Config config = config_summon_config();
+	Camera3D camera = cam_summon_camera();
 
 	// --- world space setup
 
@@ -51,63 +35,52 @@ int main(int argc, char **argv)
 
 	// --- side bar setup
 
-	UISideBar sb = {
-		.x = 0,
-		.y = 0,
-		.w = GetScreenWidth() * 0.2,
-		.h = GetScreenHeight(),
-
-		.margin_x = 8.0f,
-		.margin_y = 16.0f,
-		.padding = 12.0f,
-		.spacing = 12.0f,
-
-		.label_height = 20.0f,
-
-		.font_size = 10
-	};
+	UISideBar sb = ui_summon_sidebar();
 
 	// --- main loop
 
+	float mouse_wheel_move = 0.0f;
 	while (!WindowShouldClose()) {
 		mouse_wheel_move = GetMouseWheelMove();
 
 		// mouse cursor
 		if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
-			if (mouse_on) {
+			if (config.mouse_on) {
 				DisableCursor();
-				mouse_on = false;
+				config.mouse_on = false;
 			} else {
 				EnableCursor();
-				mouse_on = true;
+				config.mouse_on = true;
 			}
 		}
 		if (mouse_wheel_move != 0.0f) {
-			target_distance += -(mouse_wheel_move * zoom_speed);
-			target_distance = Clamp(target_distance, 10.0f, INFINITY);
+			config.target_distance += -(mouse_wheel_move * config.zoom_speed);
+			config.target_distance = Clamp(config.target_distance, 10.0f, INFINITY);
 		}
 		if (IsKeyReleased(KEY_T)) {
-			if (camera_type == CAMERA_THIRD_PERSON) {
-				camera_type = CAMERA_FREE;
+			if (config.camera_type == CAMERA_THIRD_PERSON) {
+				config.camera_type = CAMERA_FREE;
 				camera.up = (Vector3) {0.0f, 1.0f, 0.0f};
 			} else {
-				camera_type = CAMERA_THIRD_PERSON;
+				config.camera_type = CAMERA_THIRD_PERSON;
 			}
 		}
 
 		// body selection
 		if (IsKeyReleased(KEY_ONE))
-			target_body = 0;
+			config.target_body = 0;
 		if (IsKeyReleased(KEY_TWO))
-			target_body = 1;
+			config.target_body = 1;
 		if (IsKeyReleased(KEY_THREE))
-			target_body = 2;
+			config.target_body = 2;
 
 		if (IsKeyReleased(KEY_R))
-			reference_center = !reference_center;
+			config.reference_center = !config.reference_center;
 
-		if (camera_type == CAMERA_THIRD_PERSON) {
-			Vector3 object = w_space.bodies[target_body].position;
+		// --------------------
+
+		if (config.camera_type == CAMERA_THIRD_PERSON) {
+			Vector3 object = w_space.bodies[config.target_body].position;
 
 			// distance from cam to object
 			Vector3 ds = Vector3Subtract(object, camera.target);
@@ -118,12 +91,12 @@ int main(int argc, char **argv)
 			camera.position = Vector3Add(camera.position, ds);
 		}
 
-		if (reference_center)
-			reference_frame = (Vector3) {0};
+		if (config.reference_center)
+			w_space.reference_frame = (Vector3) {0};
 		else
-			reference_frame = w_space.bodies[target_body].position;
+			w_space.reference_frame = w_space.bodies[config.target_body].position;
 
-		cam_update(&camera, 0.003f*RAD2DEG, target_distance);
+		cam_update(&camera, 0.003f*RAD2DEG, config.target_distance);
 
 		sb.h = GetScreenHeight();
 		sb.w = GetScreenWidth() * 0.2;
@@ -142,7 +115,7 @@ int main(int argc, char **argv)
 			BeginMode3D(camera); {
 
 				// --- draw objects
-				draw_bodies(&w_space, reference_frame);
+				draw_bodies(&w_space);
 
 			} EndMode3D();
 

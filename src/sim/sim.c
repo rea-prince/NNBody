@@ -5,7 +5,7 @@
 #include <raylib/raymath.h>
 #include <math.h>
 
-#include "world.h"
+#include "sim/world.h"
 
 // update position and velocty, and compute for new acceleration
 int sim_tick(World *w, double time)

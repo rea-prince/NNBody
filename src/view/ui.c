@@ -5,11 +5,33 @@
 #include <raylib/raymath.h>
 #include <raylib/raygui.h>
 
-#include "world.h"
-#include "ui.h"
+#include "sim/world.h"
+#include "view/ui.h"
+#include "view/ui.h"
 
 #define N_PROPERTIES 6
 #define COL_OFFSET 150.0f // this is completely arbitrary
+
+
+UISideBar ui_summon_sidebar()
+{
+	return (UISideBar) {
+		.x = 0,
+		.y = 0,
+		.w = GetScreenWidth() * 0.2,
+		.h = GetScreenHeight(),
+
+		.margin_x = 8.0f,
+		.margin_y = 16.0f,
+		.padding = 12.0f,
+		.spacing = 12.0f,
+
+		.label_height = 20.0f,
+
+		.font_size = 10
+	};
+}
+
 
 // draw property based on container
 int ui_draw_property(UISideBar *sb, int x, int y, int w, int h,

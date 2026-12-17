@@ -5,7 +5,7 @@
 #include <raylib/raymath.h>
 #include <raylib/raygui.h>
 
-#include "world.h"
+#include "sim/world.h"
 
 #define VECTOR_RADIUS 1.0f
 
@@ -89,7 +89,7 @@ int draw_body_vector(
 	return 1;
 }
 
-int draw_bodies(World *w_space, Vector3 ref_frame)
+int draw_bodies(World *w_space)
 {
 	for (int i = 0; i < w_space->n_bodies; i++) {
 		Body *body = w_space->bodies + i;
@@ -111,7 +111,7 @@ int draw_bodies(World *w_space, Vector3 ref_frame)
 		// DrawSphere(acceleration_end, body->radius * 0.15f, SKYBLUE);
 	}
 
-	draw_grid(ref_frame, 100, 100.0f, DARKGRAY);
+	draw_grid(w_space->reference_frame, 100, 100.0f, DARKGRAY);
 
 	return 1;
 }

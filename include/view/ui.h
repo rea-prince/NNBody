@@ -15,6 +15,7 @@ typedef struct {
 	unsigned int font_size;
 } UISideBar;
 
+UISideBar ui_summon_sidebar();
 int ui_draw(World *w_space, UISideBar *sb);
 
 #endif

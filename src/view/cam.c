@@ -4,7 +4,18 @@
 #include <raylib/raylib.h>
 #include <raylib/raymath.h>
 
-#include "cam.h"
+#include "view/cam.h"
+
+Camera3D cam_summon_camera()
+{
+	return (Camera3D) {
+		.position = (Vector3) {80.0f, 150.0f, 80.0f},
+		.target = (Vector3) {0.0f, 0.0f, 0.0f},
+		.up = (Vector3) {0.0f, 1.0f, 0.0f},
+		.fovy = 45.0f,
+		.projection = CAMERA_PERSPECTIVE
+	};
+}
 
 void cam_update(
 	Camera *camera,

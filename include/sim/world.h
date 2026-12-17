@@ -21,6 +21,8 @@ typedef struct {
 	int max_bodies;
 	Body bodies[BODIES];
 
+	Vector3 reference_frame;
+
 	float GRAV_CONSTANT;
 	double TIME_SCALE;
 } World;
