@@ -35,12 +35,14 @@ int main(int argc, char **argv)
 	int camera_type = CAMERA_THIRD_PERSON;
 	bool mouse_on = false;
 
+	// modifiable stuff
 	int target_body = 0;
 	bool reference_center = true;
 	Vector3 reference_frame = {0};
 
+	// confgurable
 	float zoom_speed = 50.0f;
-	float target_distance = 100.f;
+	float target_distance = 1000.f;
 	float mouse_wheel_move = 0.0f;
 
 	// --- world space setup
@@ -106,6 +108,8 @@ int main(int argc, char **argv)
 
 		if (camera_type == CAMERA_THIRD_PERSON) {
 			Vector3 object = w_space.bodies[target_body].position;
+
+			// distance from cam to object
 			Vector3 ds = Vector3Subtract(object, camera.target);
 
 			camera.target = object;

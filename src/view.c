@@ -9,51 +9,59 @@
 
 #define VECTOR_RADIUS 1.0f
 
-void draw_grid(Vector3 ref_frame,
-			   int slices, float spacing, Color color)
-{
+void draw_grid(
+	Vector3 ref_frame,
+	int slices,
+	float spacing,
+	Color color
+) {
 	float ends = slices * spacing;
 
-	for (int i = -slices; i <= slices; i++)
-	{
+	for (int j = 0; j <= 0; j++) {
+		float y = j * spacing*2 + ref_frame.y;
 
-		Color line_color = color;
+		for (int i = -slices; i <= slices; i++) {
+			float offset = i * spacing;
 
-		// z axis
-		DrawLine3D(
-			(Vector3){
-				i * spacing + ref_frame.x,
-				0 + ref_frame.y,
-				-ends + ref_frame.z
-			},
-			(Vector3){
-				i * spacing + ref_frame.x,
-				0 + ref_frame.y,
-				ends + ref_frame.z
-			},
-			line_color
-		);
+			// z axis
+			DrawLine3D(
+				(Vector3){
+					offset + ref_frame.x,
+					y,
+					-ends + ref_frame.z
+				},
+				(Vector3){
+					offset + ref_frame.x,
+					y,
+					ends + ref_frame.z
+				},
+				color
+			);
 
-		// x axis
-		DrawLine3D(
-			(Vector3){
-				-ends + ref_frame.x,
-				0 + ref_frame.y,
-				i * spacing + ref_frame.z
-			},
-			(Vector3){
-			 	ends + ref_frame.x,
-				0 + ref_frame.y,
-				i * spacing + ref_frame.z
-			},
-			line_color
-		);
+			// x axis
+			DrawLine3D(
+				(Vector3){
+					-ends + ref_frame.x,
+					y,
+					offset + ref_frame.z
+				},
+				(Vector3){
+				 	ends + ref_frame.x,
+					y,
+					offset + ref_frame.z
+				},
+				color
+			);
+		}
 	}
 }
 
-int draw_body_vector(float radius, Vector3 position,
-					 Vector3 vector, Color color)
-{
+int draw_body_vector(
+	float radius,
+	Vector3 position,
+	Vector3 vector,
+	Color color
+) {
 	// draw velocity
 	// normalize velocity vector -> scale it by the radius
 	// -> move it to real world position -> draw from there

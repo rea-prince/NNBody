@@ -10,15 +10,13 @@ An n-body simulator based on Newtonian gravitation implemented in C using Raylib
 Build and run:
 
 ```bash
-cmake -G "Ninja" -S . -B build
+cmake -S . -B build
 cmake --build build
 ./build/n_body
 ```
 
-> [!Note]
-> Note that this uses a modified version of raylib (particularly for the camera).
-
-<!--## TO DO
+<!--
+## TO DO
 
 - [x] Improve grid visibility
 - [x] Improve camera view
@@ -29,4 +27,6 @@ cmake --build build
 - [ ] Implement body GUI view
 	- [X] List of bodies
 	- [ ] Controls for each body
-	- [ ] Selectable body-->
+	- [ ] Selectable body
+
+-->
