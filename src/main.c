@@ -9,6 +9,7 @@
 #include "sim.h"
 #include "view.h"
 #include "ui.h"
+#include "cam.h"
 
 
 int main(int argc, char **argv)
@@ -38,6 +39,10 @@ int main(int argc, char **argv)
 	bool reference_center = true;
 	Vector3 reference_frame = {0};
 
+	float zoom_speed = 50.0f;
+	float target_distance = 100.f;
+	float mouse_wheel_move = 0.0f;
+
 	// --- world space setup
 
 	World w_space = sim_let_there_be_light();
@@ -63,6 +68,8 @@ int main(int argc, char **argv)
 	// --- main loop
 
 	while (!WindowShouldClose()) {
+		mouse_wheel_move = GetMouseWheelMove();
+
 		// mouse cursor
 		if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
 			if (mouse_on) {
@@ -72,6 +79,10 @@ int main(int argc, char **argv)
 				EnableCursor();
 				mouse_on = true;
 			}
+		}
+		if (mouse_wheel_move != 0.0f) {
+			target_distance += -(mouse_wheel_move * zoom_speed);
+			target_distance = Clamp(target_distance, 10.0f, INFINITY);
 		}
 		if (IsKeyReleased(KEY_T)) {
 			if (camera_type == CAMERA_THIRD_PERSON) {
@@ -102,7 +113,8 @@ int main(int argc, char **argv)
 			reference_frame = w_space.bodies[target_body].position;
 
 		// UpdateCameraEx(&camera, camera_type, 50.0f, 0.003f);
-		UpdateCamera(&camera, camera_type);
+		// UpdateCamera(&camera, camera_type);
+		cam_update(&camera, 0.003f*RAD2DEG, target_distance);
 
 		sb.h = GetScreenHeight();
 		sb.w = GetScreenWidth() * 0.2;
