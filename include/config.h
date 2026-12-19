@@ -18,7 +18,10 @@ typedef struct {
 	double target_distance; // locked distance
 
 	double velocity_arrow_days; // velocity arrow = distance travelled in this many days
+	double vector_elapsed_time; // default is 1 day = 1 second
 	double vector_radius; // radii of vector spheres
+
+
 	double radius_boost; // exaggeration of radii for bodies only
 	int grid_cells; // grid cells per side
 

@@ -9,6 +9,7 @@
 #include "config.h"
 
 // update position and velocty, and compute for new acceleration
+// time elapsed in seconds
 int sim_tick(World *w, double time)
 {
 	// for a second, i was worried this would not work because of ordering,
@@ -62,13 +63,13 @@ int sim_tick(World *w, double time)
 	for (int i = 0; i < n_b; i++) {
 		Body *body = w->bodies + i;
 
-		body->position.x += (body->velocity.x * time);
-		body->position.y += (body->velocity.y * time);
-		body->position.z += (body->velocity.z * time);
+		body->position.x += (body->velocity.x * time * w->TIME_SCALE);
+		body->position.y += (body->velocity.y * time * w->TIME_SCALE);
+		body->position.z += (body->velocity.z * time * w->TIME_SCALE);
 
-		body->velocity.x += (body->acceleration.x * time);
-		body->velocity.y += (body->acceleration.y * time);
-		body->velocity.z += (body->acceleration.z * time);
+		body->velocity.x += (body->acceleration.x * time * w->TIME_SCALE);
+		body->velocity.y += (body->acceleration.y * time * w->TIME_SCALE);
+		body->velocity.z += (body->acceleration.z * time * w->TIME_SCALE);
 	}
 	return 1;
 }
@@ -79,8 +80,7 @@ World sim_let_there_be_light(Config *config)
 		.max_bodies = BODIES,
 		// SI: m^3 kg^-1 s^-2
 		.GRAV_CONSTANT = 6.6743e-11,
-		// 1.0 = one simulated day per real second
-		.TIME_SCALE = 1.0
+		.TIME_SCALE = SECONDS_PER_DAY
 	};
 
 	// position.x = distance from the sun, velocity.z = circular orbital speed

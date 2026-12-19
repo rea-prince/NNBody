@@ -19,7 +19,7 @@ Config config_summon_config()
 		.zoom_speed = 0.1,
 		.target_distance = 30.0,
 
-		.velocity_arrow_days = 30.0,
+		.vector_elapsed_time = SECONDS_PER_DAY,
 		.vector_radius = 0.001,
 
 		.radius_boost = 10.0f,

@@ -105,13 +105,16 @@ int draw_bodies(World *w_space, Config *config)
 
 		// draw velocity vector
 
+		double elapsed = config->vector_elapsed_time;
+
 		draw_body_vector(
 			radius, pos,
 			Vector3Scale(
 				body->velocity,
-				config->velocity_arrow_days * main_scale
+				// since velocity is in m/s and our time is based on days
+				elapsed * main_scale
 			),
-			RED,
+			(Color) { 255, 0, 0, 128 },
 			config
 		);
 
@@ -119,8 +122,8 @@ int draw_bodies(World *w_space, Config *config)
 
 		draw_body_vector(
 			radius, pos,
-			Vector3Scale(body->acceleration, main_scale),
-			SKYBLUE,
+			Vector3Scale(body->acceleration, elapsed * elapsed * main_scale),
+			(Color) { 0, 255, 255, 128 },
 			config
 		);
 	}

@@ -124,7 +124,8 @@ int main(int argc, char **argv)
 
 		// --- do simulation
 
-		sim_tick(&w_space, GetFrameTime() * w_space.TIME_SCALE * SECONDS_PER_DAY);
+		// note that sim_tick gets time elapsed in seconds
+		sim_tick(&w_space, GetFrameTime());
 
 		// --- draw screen
 
