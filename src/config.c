@@ -6,15 +6,26 @@
 
 #include "config.h"
 
+
 Config config_summon_config()
 {
 	return (Config) {
 		.camera_type = CAMERA_THIRD_PERSON,
 		.mouse_on = false,
+
 		.target_body = 0,
+
 		.reference_center = true,
-		.zoom_speed = 50.0f,
-		.target_distance = 1000.0f
+		.zoom_speed = 0.1,
+		.target_distance = 30.0,
+
+		.velocity_arrow_days = 30.0,
+		.vector_radius = 0.001,
+
+		.radius_boost = 10.0f,
+		.grid_cells = 100,
+
+		.main_scale = 1.0e-10,
 	};
 }
 

@@ -6,6 +6,7 @@
 #include <math.h>
 
 #include "sim/world.h"
+#include "config.h"
 
 // update position and velocty, and compute for new acceleration
 int sim_tick(World *w, double time)
@@ -38,13 +39,13 @@ int sim_tick(World *w, double time)
 
 			// get normalized direction
 			Vector3 displacement = Vector3Subtract(body_j->position, body_i->position);
-			float distance = Vector3Length(displacement);
+			double distance = Vector3Length(displacement);
 			if (distance == 0)
 				continue;
 			Vector3 r = Vector3Normalize(displacement);
 
 			// get magnitude of acceleration
-			float acceleration_scalar = fabs(
+			double acceleration_scalar = fabs(
 				w->GRAV_CONSTANT * (body_j->mass) /
 				powf(distance, 2));
 
@@ -72,36 +73,52 @@ int sim_tick(World *w, double time)
 	return 1;
 }
 
-World sim_let_there_be_light()
+World sim_let_there_be_light(Config *config)
 {
 	World w_space = {
 		.max_bodies = BODIES,
-		.GRAV_CONSTANT = 1.0f,
-		.TIME_SCALE = 20.0f
+		// SI: m^3 kg^-1 s^-2
+		.GRAV_CONSTANT = 6.6743e-11,
+		// 1.0 = one simulated day per real second
+		.TIME_SCALE = 1.0
 	};
-	world_add_body(&w_space, "sun", YELLOW,
-		26715.0f, 100.00f,
-		(Vector3) { 0.0f, 0.0f, 0.0f },
-		(Vector3) { 0.0f, 0.0f, 0.0f },
-		(Vector3) { 0.0f, 0.0f, 0.0f }
-	);
 
-	world_add_body(&w_space, "earth",BLUE,
-		81.25f, 6.38f,
-		(Vector3) { 2000.0f, 0.0f, 0.0f },
-		(Vector3) { 0.0f, 0.0f, 3.655f },
-		(Vector3) { 0.0f, 0.0f, 0.0f }
-	);
+	// position.x = distance from the sun, velocity.z = circular orbital speed
+	Body bodies[] = {
+		// name      color      mass        radius     position                   velocity
+		{ "sun",     YELLOW,    1.9885e30,  6.957e8,   { 0.0f, 0.0f, 0.0f },       { 0.0f, 0.0f, 0.0f } },
+		{ "mercury", LIGHTGRAY, 3.3011e23,  2.4397e6,  { 5.7909e10f, 0.0f, 0.0f },  { 0.0f, 0.0f, 4.736e4f } },
+		{ "venus",   GOLD,      4.8675e24,  6.0518e6,  { 1.0821e11f, 0.0f, 0.0f },  { 0.0f, 0.0f, 3.502e4f } },
+		{ "earth",   BLUE,      5.972e24,   6.371e6,   { 1.4960e11f, 0.0f, 0.0f },  { 0.0f, 0.0f, 2.978e4f } },
+		{ "moon",    WHITE,     7.342e22,   1.737e6,   { 1.49984e11f, 0.0f, 0.0f }, { 0.0f, 0.0f, 3.0802e4f } },
+		{ "mars",    RED,       6.417e23,   3.3895e6,  { 2.2794e11f, 0.0f, 0.0f },  { 0.0f, 0.0f, 2.413e4f } },
+		{ "jupiter", ORANGE,    1.8982e27,  6.9911e7,  { 7.7857e11f, 0.0f, 0.0f },  { 0.0f, 0.0f, 1.307e4f } },
+		{ "saturn",  BEIGE,     5.6834e26,  5.8232e7,  { 1.43353e12f, 0.0f, 0.0f }, { 0.0f, 0.0f, 9.62e3f } },
+		{ "uranus",  SKYBLUE,   8.681e25,   2.5362e7,  { 2.87246e12f, 0.0f, 0.0f }, { 0.0f, 0.0f, 6.80e3f } },
+		{ "neptune", DARKBLUE,  1.02413e26, 2.4622e7,  { 4.49506e12f, 0.0f, 0.0f }, { 0.0f, 0.0f, 5.43e3f } },
+	};
 
-	world_add_body(&w_space, "moon", WHITE,
-		1.0f, 1.74f,
-		(Vector3) { 2200.0f, 0.0f, 0.0f },
-		(Vector3) { 0.0f, 0.0f, 4.296f },
-		(Vector3) { 0.0f, 0.0f, 0.0f }
-	);
+	int n = sizeof(bodies) / sizeof(*bodies);
+	for (int i = 0; i < n; i++) {
+		Body *body = bodies + i;
+		world_add_body(
+			&w_space, body->name, body->color, body->mass, body->radius,
+			body->position, body->velocity, body->acceleration
+		);
+	}
+
+	// give the sun opposite momentum so the barycenter doesn't drift
+	// (accumulate in double: SI momentum values are huge)
+	Vector3 momentum = {0};
+	for (int i = 1; i < w_space.n_bodies; i++) {
+		Body *b = w_space.bodies + i;
+		momentum.x  += b->velocity.x * b->mass;
+		momentum.y += b->velocity.y * b->mass;
+		momentum.z += b->velocity.z * b->mass;
+	}
+	Body *sun = &w_space.bodies[0];
+	sun->velocity = Vector3Scale(momentum, -1.0f / sun->mass);
+
 	return w_space;
 }
-
-
-
 #endif

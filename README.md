@@ -15,6 +15,12 @@ cmake --build build
 ./build/n_body
 ```
 
+## Modules
+
+### sim
+
+### view
+
 <!--
 ## TO DO
 
@@ -28,5 +34,6 @@ cmake --build build
 	- [X] List of bodies
 	- [ ] Controls for each body
 	- [ ] Selectable body
+- [ ] Use more accurate default data
 
 -->

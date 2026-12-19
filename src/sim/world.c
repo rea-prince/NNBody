@@ -4,7 +4,7 @@
 #include "sim/world.h"
 #include <string.h>
 
-int world_add_body(World *w, char *name, Color color, float mass, float radius,
+int world_add_body(World *w, char *name, Color color, double mass, double radius,
 				   Vector3 position, Vector3 velocity, Vector3 acceleration)
 {
 	if (w->n_bodies == w->max_bodies) {

@@ -5,7 +5,7 @@
 
 void draw_grid(Vector3 ref_frame,
 			   int slices, float spacing, Color color);
-int draw_bodies(World *w_space);
+int draw_bodies(World *w_space, Config *config);
 int draw_gui(World *w_space);
 
 #endif

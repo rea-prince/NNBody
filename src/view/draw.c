@@ -6,22 +6,21 @@
 #include <raylib/raygui.h>
 
 #include "sim/world.h"
-
-#define VECTOR_RADIUS 1.0f
+#include "config.h"
 
 void draw_grid(
 	Vector3 ref_frame,
 	int slices,
-	float spacing,
+	double spacing,
 	Color color
 ) {
-	float ends = slices * spacing;
+	double ends = slices * spacing;
 
 	for (int j = 0; j <= 0; j++) {
-		float y = j * spacing*2 + ref_frame.y;
+		double y = j * spacing*2 + ref_frame.y;
 
 		for (int i = -slices; i <= slices; i++) {
-			float offset = i * spacing;
+			double offset = i * spacing;
 
 			// z axis
 			DrawLine3D(
@@ -57,10 +56,11 @@ void draw_grid(
 }
 
 int draw_body_vector(
-	float radius,
+	double radius,
 	Vector3 position,
 	Vector3 vector,
-	Color color
+	Color color,
+	Config *config
 ) {
 	// draw velocity
 	// normalize velocity vector -> scale it by the radius
@@ -84,34 +84,58 @@ int draw_body_vector(
 		color
 	);
 
-	DrawSphere(vector_end, VECTOR_RADIUS, color);
+	DrawSphere(vector_end, config->vector_radius, color);
 
 	return 1;
 }
 
-int draw_bodies(World *w_space)
+int draw_bodies(World *w_space, Config *config)
 {
+	float main_scale = (float) config->main_scale;
+
 	for (int i = 0; i < w_space->n_bodies; i++) {
 		Body *body = w_space->bodies + i;
-		DrawSphere(body->position, body->radius, body->color);
+
+		// rescale to the config display scale
+		Vector3 pos = Vector3Scale(body->position, main_scale);
+		float radius = (float) body->radius * config->radius_boost * main_scale;
+
+		// draw body
+		DrawSphere(pos, radius, body->color);
+
+		// draw velocity vector
 
 		draw_body_vector(
-			body->radius,
-			body->position,
-			body->velocity,
-			RED
-		);
-		draw_body_vector(
-			body->radius,
-			body->position,
-			body->acceleration,
-			SKYBLUE
+			radius, pos,
+			Vector3Scale(
+				body->velocity,
+				config->velocity_arrow_days * main_scale
+			),
+			RED,
+			config
 		);
 
-		// DrawSphere(acceleration_end, body->radius * 0.15f, SKYBLUE);
+		// draw acceleration vector
+
+		draw_body_vector(
+			radius, pos,
+			Vector3Scale(body->acceleration, main_scale),
+			SKYBLUE,
+			config
+		);
 	}
 
-	draw_grid(w_space->reference_frame, 100, 100.0f, DARKGRAY);
+	Vector3 reference_frame;
+
+	if (config->target_reference != -1)
+		reference_frame = w_space->bodies[config->target_reference].position;
+	else
+		reference_frame = (Vector3) {0};
+
+	draw_grid(
+		Vector3Scale( reference_frame, main_scale ),
+        config->grid_cells, AU_METERS * main_scale, DARKGRAY
+    );
 
 	return 1;
 }

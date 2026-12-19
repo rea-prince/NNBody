@@ -5,14 +5,14 @@
 #include <raylib/raygui.h>
 #include <raylib/style_genesis.h>
 
+#include "config.h"
+
 #include "sim/world.h"
 #include "sim/sim.h"
 
 #include "view/draw.h"
 #include "view/ui.h"
 #include "view/cam.h"
-
-#include "config.h"
 
 
 int main(int argc, char **argv)
@@ -54,8 +54,12 @@ int main(int argc, char **argv)
 			}
 		}
 		if (mouse_wheel_move != 0.0f) {
-			config.target_distance += -(mouse_wheel_move * config.zoom_speed);
-			config.target_distance = Clamp(config.target_distance, 10.0f, INFINITY);
+			float wheel = Clamp(mouse_wheel_move, -3.0f, 3.0f);
+
+			config.target_distance = Clamp(
+				config.target_distance*powf(1.0f + config.zoom_speed, -wheel),
+				0.01f, 1.0e5f
+			);
 		}
 		if (IsKeyReleased(KEY_T)) {
 			if (config.camera_type == CAMERA_THIRD_PERSON) {
@@ -73,6 +77,20 @@ int main(int argc, char **argv)
 			config.target_body = 1;
 		if (IsKeyReleased(KEY_THREE))
 			config.target_body = 2;
+		if (IsKeyReleased(KEY_FOUR))
+			config.target_body = 3;
+		if (IsKeyReleased(KEY_FIVE))
+			config.target_body = 4;
+		if (IsKeyReleased(KEY_SIX))
+			config.target_body = 5;
+		if (IsKeyReleased(KEY_SEVEN))
+			config.target_body = 6;
+		if (IsKeyReleased(KEY_EIGHT))
+			config.target_body = 7;
+		if (IsKeyReleased(KEY_NINE))
+			config.target_body = 8;
+		if (IsKeyReleased(KEY_ZERO))
+			config.target_body = 9;
 
 		if (IsKeyReleased(KEY_R))
 			config.reference_center = !config.reference_center;
@@ -80,7 +98,10 @@ int main(int argc, char **argv)
 		// --------------------
 
 		if (config.camera_type == CAMERA_THIRD_PERSON) {
-			Vector3 object = w_space.bodies[config.target_body].position;
+			Vector3 object = Vector3Scale(
+				w_space.bodies[config.target_body].position,
+				config.main_scale
+			);
 
 			// distance from cam to object
 			Vector3 ds = Vector3Subtract(object, camera.target);
@@ -92,9 +113,9 @@ int main(int argc, char **argv)
 		}
 
 		if (config.reference_center)
-			w_space.reference_frame = (Vector3) {0};
+			config.target_reference = -1;
 		else
-			w_space.reference_frame = w_space.bodies[config.target_body].position;
+			config.target_reference = config.target_body;
 
 		cam_update(&camera, 0.003f*RAD2DEG, config.target_distance);
 
@@ -103,7 +124,7 @@ int main(int argc, char **argv)
 
 		// --- do simulation
 
-		sim_tick(&w_space, GetFrameTime() * w_space.TIME_SCALE);
+		sim_tick(&w_space, GetFrameTime() * w_space.TIME_SCALE * SECONDS_PER_DAY);
 
 		// --- draw screen
 
@@ -115,7 +136,7 @@ int main(int argc, char **argv)
 			BeginMode3D(camera); {
 
 				// --- draw objects
-				draw_bodies(&w_space);
+				draw_bodies(&w_space, &config);
 
 			} EndMode3D();
 
