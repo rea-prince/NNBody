@@ -16,13 +16,13 @@ Config config_summon_config()
 		.target_body = 0,
 
 		.reference_center = true,
-		.zoom_speed = 0.1,
+		.zoom_speed = 0.2,
 		.target_distance = 30.0,
 
 		.vector_elapsed_time = SECONDS_PER_DAY,
 		.vector_radius = 0.001,
 
-		.radius_boost = 10.0f,
+		.radius_boost = 1.0f,
 		.grid_cells = 100,
 
 		.main_scale = 1.0e-10,

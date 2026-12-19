@@ -32,6 +32,7 @@ int main(int argc, char **argv)
 	// --- world space setup
 
 	World w_space = sim_let_there_be_light();
+	// Texture2D sky = LoadTexture("./assets/milkywaycenter.png");
 
 	// --- side bar setup
 
@@ -131,6 +132,15 @@ int main(int argc, char **argv)
 
 		BeginDrawing(); {
 			ClearBackground(BLACK);
+
+			// DrawTexturePro(
+			// 	sky,
+			// 	(Rectangle){0, 0, sky.width, sky.height},
+			// 	(Rectangle){0, 0, GetScreenWidth(), GetScreenHeight()},
+			// 	(Vector2){0, 0},
+			// 	0.0f,
+			// 	(Color) {255, 255, 255, 64}
+			// );
 
 			// --- draw what the camera sees
 

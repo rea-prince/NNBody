@@ -17,9 +17,8 @@ cmake --build build
 
 ## Modules
 
-### sim
-
-### view
+- **sim**: The inner workings of the simulation and the world
+- **view**: Everything used for displaying the simulation
 
 <!--
 ## TO DO
